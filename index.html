@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Palavra do Dia</title>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --parchment: #f4e9d0;
+      --parchment-dark: #e8d5a8;
+      --parchment-shadow: #c9a96e;
+      --ink: #2c1a0e;
+      --ink-faded: #5c3d1e;
+      --gold: #b8892a;
+      --gold-light: #d4a84b;
+      --gold-shine: #f0c96a;
+      --leather: #6b3a2a;
+      --leather-dark: #3d1f14;
+      --red-initial: #8b1a1a;
+      --spine: #4a2010;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 30%, #1a0f05 0%, #0d0703 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IM Fell English', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(180,100,20,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 20% at 50% 80%, rgba(220,130,30,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dust { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .dust-particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: rgba(220,180,80,0.4);
+      border-radius: 50%;
+      animation: floatDust linear infinite;
+    }
+    @keyframes floatDust {
+      0%   { transform: translateY(100vh) translateX(0px); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+    }
+
+    .scene { perspective: 1200px; z-index: 10; position: relative; }
+
+    .book {
+      position: relative;
+      width: 620px;
+      min-height: 480px;
+      display: flex;
+      filter: drop-shadow(0 40px 80px rgba(0,0,0,0.9)) drop-shadow(0 10px 30px rgba(0,0,0,0.7));
+      animation: bookEntry 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes bookEntry {
+      from { opacity: 0; transform: rotateX(15deg) rotateY(-8deg) translateY(40px); }
+      to   { opacity: 1; transform: rotateX(0deg) rotateY(0deg) translateY(0px); }
+    }
+
+    .spine {
+      width: 44px;
+      background: linear-gradient(to right, var(--leather-dark) 0%, var(--leather) 40%, #8b4a2e 60%, var(--leather-dark) 100%);
+      border-radius: 4px 0 0 4px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset -3px 0 8px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    .spine::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 18px, rgba(0,0,0,0.15) 18px, rgba(0,0,0,0.15) 19px);
+    }
+    .spine-title {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 10px;
+      color: var(--gold-light);
+      letter-spacing: 3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      z-index: 1;
+    }
+    .spine-ornament { color: var(--gold-light); font-size: 18px; margin: 12px 0; text-shadow: 0 1px 3px rgba(0,0,0,0.8); z-index: 1; }
+
+    .cover {
+      flex: 1;
+      background: linear-gradient(160deg, var(--parchment) 0%, var(--parchment-dark) 50%, #dcc590 100%);
+      border-radius: 0 6px 6px 0;
+      padding: 40px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 180px;
+      pointer-events: none;
+    }
+    .cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(139,100,30,0.25) 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 100%, rgba(100,60,10,0.3) 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 0%, rgba(120,80,20,0.15) 0%, transparent 45%),
+        radial-gradient(ellipse at 0% 100%, rgba(80,40,5,0.2) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .border-outer { position: absolute; inset: 14px; border: 1.5px solid var(--parchment-shadow); border-radius: 2px; pointer-events: none; z-index: 2; opacity: 0.5; }
+    .border-inner { position: absolute; inset: 18px; border: 0.5px solid var(--gold); border-radius: 1px; pointer-events: none; z-index: 2; opacity: 0.35; }
+
+    .corner { position: absolute; width: 28px; height: 28px; z-index: 3; color: var(--gold); opacity: 0.6; font-size: 20px; line-height: 1; }
+    .corner-tl { top: 12px; left: 12px; }
+    .corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+    .corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+    .corner-br { bottom: 12px; right: 12px; transform: scale(-1,-1); }
+
+    .content { position: relative; z-index: 4; }
+
+    .header-ornament { text-align: center; margin-bottom: 18px; color: var(--gold); font-size: 22px; opacity: 0.75; letter-spacing: 8px; }
+
+    .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; opacity: 0.5; }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--parchment-shadow), transparent); }
+    .divider-symbol { color: var(--gold); font-size: 14px; }
+
+    .reference {
+      text-align: center;
+      font-family: 'IM Fell English SC', serif;
+      font-size: 13px;
+      color: var(--ink-faded);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      min-height: 18px;
+    }
+
+    .verse-container { min-height: 120px; display: flex; align-items: center; justify-content: center; padding: 8px 0; }
+
+    .verse-text {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      line-height: 1.85;
+      color: var(--ink);
+      text-align: center;
+      position: relative;
+      transition: opacity 0.4s ease;
+    }
+    .verse-text .drop-cap {
+      float: left;
+      font-family: 'Cinzel Decorative', serif;
+      font-style: normal;
+      font-size: 3.6rem;
+      line-height: 0.75;
+      margin-right: 6px;
+      margin-top: 8px;
+      color: var(--red-initial);
+      text-shadow: 1px 1px 0 rgba(139,26,26,0.3);
+    }
+
+    .footer-reference { text-align: center; font-family: 'IM Fell English SC', serif; font-size: 12px; color: var(--ink-faded); letter-spacing: 1.5px; margin-top: 4px; opacity: 0.75; }
+
+    .btn-wrap { text-align: center; margin-top: 22px; }
+    .btn-new {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      color: var(--ink-faded);
+      background: transparent;
+      border: 1px solid var(--parchment-shadow);
+      padding: 9px 24px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+    .btn-new::before, .btn-new::after { content: '✦'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 8px; color: var(--gold); opacity: 0; transition: all 0.3s ease; }
+    .btn-new::before { left: 6px; }
+    .btn-new::after  { right: 6px; }
+    .btn-new:hover { background: rgba(184,137,42,0.08); border-color: var(--gold); color: var(--ink); }
+    .btn-new:hover::before, .btn-new:hover::after { opacity: 1; }
+    .btn-new:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .ruled-lines {
+      position: absolute;
+      inset: 56px 56px 56px 56px;
+      z-index: 1;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(180,140,60,0.1) 27px, rgba(180,140,60,0.1) 28px);
+    }
+
+    .bookmark {
+      position: absolute;
+      top: -8px; right: 60px;
+      width: 22px; height: 70px;
+      background: linear-gradient(to bottom, #8b1a1a, #6b1010);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+    .bookmark::after { content: '✝'; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); color: rgba(255,220,180,0.6); font-size: 10px; }
+
+    .page-shadow { position: absolute; left: 44px; top: 0; bottom: 0; width: 18px; background: linear-gradient(to right, rgba(0,0,0,0.18), transparent); z-index: 5; pointer-events: none; }
+
+    @media (max-width: 680px) {
+      .book { width: 96vw; }
+      .cover { padding: 30px 28px; }
+      .verse-text { font-size: 1.08rem; }
+      .spine { width: 30px; }
+      .spine-title { font-size: 8px; }
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .loading-bar {
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--parchment-dark) 8%, var(--parchment-shadow) 18%, var(--parchment-dark) 33%);
+      background-size: 800px 100%;
+      animation: shimmer 1.6s infinite linear;
+      margin: 10px auto;
+      opacity: 0.5;
+    }
+
+    .candle-glow {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 200px;
+      background: radial-gradient(ellipse, rgba(255,160,30,0.12) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+      animation: flicker 3s ease-in-out infinite alternate;
+    }
+    @keyframes flicker {
+      0%   { opacity: 0.8; transform: translateX(-50%) scaleX(1); }
+      50%  { opacity: 1.0; transform: translateX(-50%) scaleX(1.08); }
+      100% { opacity: 0.7; transform: translateX(-50%) scaleX(0.95); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="candle-glow"></div>
+<div class="dust" id="dust"></div>
+
+<div class="scene">
+  <div class="book">
+    <div class="spine">
+      <div class="spine-ornament">✝</div>
+      <div class="spine-title">Bíblia Sagrada</div>
+      <div class="spine-ornament">✦</div>
+    </div>
+
+    <div class="cover">
+      <div class="ruled-lines"></div>
+      <div class="border-outer"></div>
+      <div class="border-inner"></div>
+      <div class="bookmark"></div>
+      <div class="page-shadow"></div>
+
+      <div class="corner corner-tl">❧</div>
+      <div class="corner corner-tr">❧</div>
+      <div class="corner corner-bl">❧</div>
+      <div class="corner corner-br">❧</div>
+
+      <div class="content">
+        <div class="header-ornament">✦ ✝ ✦</div>
+
+        <div class="reference" id="reference">
+          <div class="loading-bar" style="width:55%"></div>
+        </div>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <div class="divider-symbol">✦</div>
+          <div class="divider-line"></div>
+        </div>
+
+        <div class="verse-container">
+          <div class="verse-text" id="verse">
+            <div class="loading-bar" style="width:90%"></div>
+            <div class="loading-bar" style="width:75%"></div>
+            <div class="loading-bar" style="width:82%"></div>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <div class="divider-symbol">✦</div>
+          <div class="divider-line"></div>
+        </div>
+
+        <div class="footer-reference" id="footer-ref">&nbsp;</div>
+
+        <div class="btn-wrap">
+          <button class="btn-new" id="btn-new" onclick="loadVerse()">
+            Nova Passagem
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Dust particles ── */
+  const dustEl = document.getElementById('dust');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'dust-particle';
+    p.style.cssText = `left:${Math.random()*100}%;animation-duration:${8+Math.random()*14}s;animation-delay:${-Math.random()*20}s;opacity:${0.2+Math.random()*0.5};width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;`;
+    dustEl.appendChild(p);
+  }
+
+  /*
+   * Lista curada com referências VÁLIDAS da Bíblia inteira.
+   * Cada entrada: [livro_api, capítulo, versículo_início, versículo_fim (opcional)]
+   * bible-api.com aceita: /livro+cap:ver  ou  /livro+cap:ver-ver2
+   * Tradução usada: almeida (João Ferreira de Almeida - PT-BR)
+   */
+  const REFERENCES = [
+    // Gênesis
+    ["genesis",1,1],["genesis",1,27],["genesis",2,7],["genesis",3,15],["genesis",12,1],["genesis",15,1],["genesis",28,15],["genesis",50,20],
+    // Êxodo
+    ["exodus",3,14],["exodus",14,14],["exodus",20,3],["exodus",33,14],
+    // Levítico
+    ["leviticus",19,18],
+    // Números
+    ["numbers",6,24,26],["numbers",23,19],
+    // Deuteronômio
+    ["deuteronomy",6,4],["deuteronomy",6,5],["deuteronomy",31,6],["deuteronomy",31,8],["deuteronomy",33,27],
+    // Josué
+    ["joshua",1,8],["joshua",1,9],
+    // 1 Samuel
+    ["1samuel",16,7],["1samuel",17,47],
+    // 2 Samuel
+    ["2samuel",7,22],
+    // 1 Reis
+    ["1kings",8,56],
+    // Salmos
+    ["psalms",1,1],["psalms",1,3],["psalms",16,8],["psalms",18,2],["psalms",19,1],["psalms",22,3],["psalms",23,1],["psalms",23,4],["psalms",27,1],["psalms",27,14],["psalms",28,7],["psalms",31,15],["psalms",32,8],["psalms",34,8],["psalms",34,18],["psalms",37,4],["psalms",37,23],["psalms",40,1],["psalms",42,1],["psalms",46,1],["psalms",46,10],["psalms",51,10],["psalms",55,22],["psalms",62,1],["psalms",63,1],["psalms",73,26],["psalms",84,11],["psalms",90,2],["psalms",91,1],["psalms",91,11],["psalms",100,4],["psalms",103,1],["psalms",103,12],["psalms",107,1],["psalms",118,24],["psalms",119,105],["psalms",121,1],["psalms",121,2],["psalms",127,1],["psalms",136,1],["psalms",139,14],["psalms",139,23],["psalms",145,18],
+    // Provérbios
+    ["proverbs",3,5],["proverbs",3,6],["proverbs",4,23],["proverbs",10,22],["proverbs",11,14],["proverbs",14,12],["proverbs",15,1],["proverbs",16,3],["proverbs",16,9],["proverbs",17,17],["proverbs",18,10],["proverbs",18,24],["proverbs",19,21],["proverbs",22,6],["proverbs",28,1],["proverbs",31,25],
+    // Eclesiastes
+    ["ecclesiastes",3,1],["ecclesiastes",4,9],["ecclesiastes",12,13],
+    // Cantares
+    ["songofsolomon",8,6],
+    // Isaías
+    ["isaiah",9,6],["isaiah",26,3],["isaiah",40,29],["isaiah",40,31],["isaiah",41,10],["isaiah",43,1],["isaiah",43,2],["isaiah",43,19],["isaiah",53,5],["isaiah",54,10],["isaiah",55,8],["isaiah",55,11],["isaiah",58,11],["isaiah",60,1],["isaiah",61,1],
+    // Jeremias
+    ["jeremiah",17,7],["jeremiah",29,11],["jeremiah",31,3],["jeremiah",33,3],
+    // Lamentações
+    ["lamentations",3,22],["lamentations",3,23],
+    // Ezequiel
+    ["ezekiel",36,26],
+    // Daniel
+    ["daniel",2,20],["daniel",3,17],["daniel",6,22],
+    // Oseias
+    ["hosea",6,6],
+    // Miqueias
+    ["micah",6,8],
+    // Habacuque
+    ["habakkuk",2,4],
+    // Sofonias
+    ["zephaniah",3,17],
+    // Malaquias
+    ["malachi",3,10],
+    // Mateus
+    ["matthew",5,3],["matthew",5,8],["matthew",5,9],["matthew",5,14],["matthew",5,16],["matthew",6,14],["matthew",6,33],["matthew",7,7],["matthew",7,12],["matthew",7,24],["matthew",11,28],["matthew",11,29],["matthew",16,26],["matthew",22,37],["matthew",22,39],["matthew",25,40],["matthew",28,19],["matthew",28,20],
+    // Marcos
+    ["mark",9,23],["mark",10,27],["mark",11,24],["mark",12,30],
+    // Lucas
+    ["luke",1,37],["luke",6,31],["luke",6,38],["luke",10,27],["luke",12,32],["luke",15,20],
+    // João
+    ["john",1,1],["john",1,14],["john",3,16],["john",3,17],["john",4,24],["john",8,32],["john",8,36],["john",10,10],["john",11,25],["john",13,34],["john",13,35],["john",14,1],["john",14,6],["john",14,27],["john",15,4],["john",15,5],["john",15,13],["john",16,33],["john",17,17],
+    // Atos
+    ["acts",1,8],["acts",2,38],["acts",4,12],["acts",17,28],
+    // Romanos
+    ["romans",1,16],["romans",3,23],["romans",5,8],["romans",6,23],["romans",8,1],["romans",8,18],["romans",8,28],["romans",8,31],["romans",8,38],["romans",10,9],["romans",10,17],["romans",12,1],["romans",12,2],["romans",12,21],["romans",15,13],
+    // 1 Coríntios
+    ["1corinthians",1,18],["1corinthians",6,19],["1corinthians",10,13],["1corinthians",13,4],["1corinthians",13,8],["1corinthians",13,13],["1corinthians",15,57],["1corinthians",16,13],
+    // 2 Coríntios
+    ["2corinthians",1,3],["2corinthians",4,17],["2corinthians",5,7],["2corinthians",5,17],["2corinthians",5,21],["2corinthians",9,8],["2corinthians",12,9],
+    // Gálatas
+    ["galatians",2,20],["galatians",5,22],["galatians",6,9],["galatians",6,10],
+    // Efésios
+    ["ephesians",2,8],["ephesians",2,10],["ephesians",3,20],["ephesians",4,32],["ephesians",5,20],["ephesians",6,10],["ephesians",6,11],
+    // Filipenses
+    ["philippians",1,6],["philippians",2,3],["philippians",3,13],["philippians",4,6],["philippians",4,7],["philippians",4,11],["philippians",4,13],["philippians",4,19],
+    // Colossenses
+    ["colossians",1,17],["colossians",3,12],["colossians",3,15],["colossians",3,17],["colossians",3,23],
+    // 1 Tessalonicenses
+    ["1thessalonians",5,16],["1thessalonians",5,17],["1thessalonians",5,18],
+    // 2 Tessalonicenses
+    ["2thessalonians",3,3],
+    // 1 Timóteo
+    ["1timothy",6,6],["1timothy",6,12],
+    // 2 Timóteo
+    ["2timothy",1,7],["2timothy",2,15],["2timothy",3,16],["2timothy",4,7],
+    // Hebreus
+    ["hebrews",4,12],["hebrews",4,16],["hebrews",11,1],["hebrews",11,6],["hebrews",12,1],["hebrews",12,2],["hebrews",13,5],["hebrews",13,8],
+    // Tiago
+    ["james",1,2],["james",1,5],["james",1,17],["james",4,7],["james",4,8],["james",5,16],
+    // 1 Pedro
+    ["1peter",1,3],["1peter",2,9],["1peter",3,15],["1peter",4,8],["1peter",5,7],
+    // 2 Pedro
+    ["2peter",1,3],["2peter",3,9],
+    // 1 João
+    ["1john",1,9],["1john",3,1],["1john",4,7],["1john",4,8],["1john",4,16],["1john",4,18],["1john",4,19],["1john",5,14],
+    // Judas
+    ["jude",1,24],
+    // Apocalipse
+    ["revelation",1,8],["revelation",3,20],["revelation",21,3],["revelation",21,4],["revelation",21,5],["revelation",22,13]
+  ];
+
+  /* Tradução dos nomes dos livros EN → PT */
+  const BOOK_PT = {
+    "Genesis":"Gênesis","Exodus":"Êxodo","Leviticus":"Levítico","Numbers":"Números",
+    "Deuteronomy":"Deuteronômio","Joshua":"Josué","Judges":"Juízes","Ruth":"Rute",
+    "1 Samuel":"1 Samuel","2 Samuel":"2 Samuel","1 Kings":"1 Reis","2 Kings":"2 Reis",
+    "1 Chronicles":"1 Crônicas","2 Chronicles":"2 Crônicas","Ezra":"Esdras","Nehemiah":"Neemias",
+    "Esther":"Ester","Job":"Jó","Psalms":"Salmos","Proverbs":"Provérbios",
+    "Ecclesiastes":"Eclesiastes","Song Of Solomon":"Cantares","Song of Solomon":"Cantares",
+    "Isaiah":"Isaías","Jeremiah":"Jeremias","Lamentations":"Lamentações","Ezekiel":"Ezequiel",
+    "Daniel":"Daniel","Hosea":"Oseias","Joel":"Joel","Amos":"Amós","Obadiah":"Obadias",
+    "Jonah":"Jonas","Micah":"Miquéias","Nahum":"Naum","Habakkuk":"Habacuque",
+    "Zephaniah":"Sofonias","Haggai":"Ageu","Zechariah":"Zacarias","Malachi":"Malaquias",
+    "Matthew":"Mateus","Mark":"Marcos","Luke":"Lucas","John":"João","Acts":"Atos",
+    "Romans":"Romanos","1 Corinthians":"1 Coríntios","2 Corinthians":"2 Coríntios",
+    "Galatians":"Gálatas","Ephesians":"Efésios","Philippians":"Filipenses","Colossians":"Colossenses",
+    "1 Thessalonians":"1 Tessalonicenses","2 Thessalonians":"2 Tessalonicenses",
+    "1 Timothy":"1 Timóteo","2 Timothy":"2 Timóteo","Titus":"Tito","Philemon":"Filemon",
+    "Hebrews":"Hebreus","James":"Tiago","1 Peter":"1 Pedro","2 Peter":"2 Pedro",
+    "1 John":"1 João","2 John":"2 João","3 John":"3 João","Jude":"Judas","Revelation":"Apocalipse"
+  };
+
+  function translateRef(apiRef) {
+    if (!apiRef) return apiRef;
+    for (const [en, pt] of Object.entries(BOOK_PT)) {
+      const regex = new RegExp('^' + en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i');
+      if (regex.test(apiRef)) return apiRef.replace(regex, pt);
+    }
+    return apiRef;
+  }
+
+  const verseEl = document.getElementById('verse');
+  const refEl   = document.getElementById('reference');
+  const footEl  = document.getElementById('footer-ref');
+  const btnEl   = document.getElementById('btn-new');
+
+  let lastIndex = -1;
+
+  function setContent(text, refStr) {
+    const clean = text.trim().replace(/\n/g,' ').replace(/\s+/g,' ');
+    const first = clean.charAt(0);
+    const rest  = clean.slice(1);
+    verseEl.innerHTML = `<span class="drop-cap">${first}</span>${rest}`;
+    refEl.textContent  = refStr;
+    footEl.textContent = refStr;
+    verseEl.style.opacity = '1';
+  }
+
+  function showLoading() {
+    verseEl.style.opacity = '0.3';
+    verseEl.innerHTML = `
+      <div class="loading-bar" style="width:90%"></div>
+      <div class="loading-bar" style="width:78%"></div>
+      <div class="loading-bar" style="width:84%"></div>`;
+    refEl.innerHTML  = `<div class="loading-bar" style="width:50%;margin:0 auto;"></div>`;
+    footEl.innerHTML = '&nbsp;';
+  }
+
+  function pickRandom() {
+    let idx;
+    do { idx = Math.floor(Math.random() * REFERENCES.length); } while (idx === lastIndex);
+    lastIndex = idx;
+    return REFERENCES[idx];
+  }
+
+  async function loadVerse() {
+    btnEl.disabled = true;
+    showLoading();
+
+    const ref = pickRandom();
+    const [book, chap, verseStart, verseEnd] = ref;
+    const verseRange = verseEnd ? `${verseStart}-${verseEnd}` : verseStart;
+    const url = `https://bible-api.com/${book}+${chap}:${verseRange}?translation=almeida`;
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      if (data.error || !data.text || data.text.trim().length < 5) throw new Error('empty');
+
+      const ptRef = translateRef(data.reference || `${book} ${chap}:${verseRange}`);
+      setContent(data.text, ptRef);
+
+    } catch (e) {
+      // Tenta um backup diferente da lista local
+      const fallbacks = [
+        { text: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.", ref: "João 3:16" },
+        { text: "O Senhor é o meu pastor; nada me faltará.", ref: "Salmos 23:1" },
+        { text: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13" },
+        { text: "Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.", ref: "Provérbios 3:5" },
+        { text: "Não andeis ansiosos por coisa alguma; antes, em tudo, pela oração e pela súplica, com ações de graças, apresentai as vossas petições a Deus.", ref: "Filipenses 4:6" },
+        { text: "Mas os que esperam no Senhor renovarão as suas forças; subirão com asas como águias.", ref: "Isaías 40:31" },
+        { text: "Buscai primeiro o reino de Deus e a sua justiça, e todas essas coisas vos serão acrescentadas.", ref: "Mateus 6:33" },
+        { text: "E conhecereis a verdade, e a verdade vos libertará.", ref: "João 8:32" },
+        { text: "Porque eu sei os planos que tenho para vocês, diz o Senhor, planos de fazê-los prosperar e não de causar dano, planos de dar a vocês esperança e um futuro.", ref: "Jeremias 29:11" },
+        { text: "A fé é a certeza daquilo que esperamos e a prova das coisas que não vemos.", ref: "Hebreus 11:1" },
+        { text: "Venham a mim, todos os que estão cansados e sobrecarregados, e eu lhes darei descanso.", ref: "Mateus 11:28" },
+        { text: "Sede fortes e corajosos. Não temais, nem vos aterrorizeis, porque o Senhor, teu Deus, é quem vai contigo.", ref: "Deuteronômio 31:6" },
+        { text: "O amor nunca falha.", ref: "1 Coríntios 13:8" },
+        { text: "Porque nada há impossível para Deus.", ref: "Lucas 1:37" },
+        { text: "Deus é o nosso refúgio e força, socorro bem presente na angústia.", ref: "Salmos 46:1" },
+      ];
+      const fb = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+      setContent(fb.text, fb.ref);
+    }
+
+    btnEl.disabled = false;
+  }
+
+  loadVerse();
+</script>
+</body>
+</html>
